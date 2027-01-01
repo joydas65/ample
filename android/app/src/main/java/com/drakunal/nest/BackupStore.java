@@ -40,7 +40,6 @@ import java.util.Set;
 final class BackupStore {
     static final String STATE = "nest-state.json";
     static final String DIR = "Ample";
-    static final String PREFIX = "Ample-backup-";
     static final int KEEP = 30;
     private static final String PREFS = "nest_backup";
 
@@ -49,6 +48,11 @@ final class BackupStore {
     }
 
     private BackupStore() {}
+
+    // Both apps use Documents/Ample. Never prune the other installation's backups.
+    static String backupPrefix(String packageName) {
+        return "com.joydas65.ample".equals(packageName) ? "Ample-Joy-backup-" : "Ample-backup-";
+    }
 
     /** Returns false (and writes nothing) if this would replace a copy that has spends with one that has none. */
     static synchronized boolean writeState(Context c, String json, boolean force) throws IOException {
@@ -107,7 +111,8 @@ final class BackupStore {
             p.edit().putLong("last", System.currentTimeMillis()).commit();
             return null;
         }
-        String name = PREFIX + new SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(new Date()) + ".json";
+        String prefix = backupPrefix(c.getPackageName());
+        String name = prefix + new SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(new Date()) + ".json";
 
         ContentResolver cr = c.getContentResolver();
         Uri collection = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
@@ -130,17 +135,17 @@ final class BackupStore {
             try { cr.delete(uri, null, null); } catch (Exception ignored) { }
             throw e instanceof IOException ? (IOException) e : new IOException(e.getMessage(), e);
         }
-        prune(cr, collection);
+        prune(cr, collection, prefix);
 
         p.edit().putLong("last", System.currentTimeMillis()).putString("file", name).putString("hash", hash).commit();
         return name;
     }
 
     /** Keeps the newest KEEP backups and the first backup of every month. */
-    private static void prune(ContentResolver cr, Uri collection) {
+    private static void prune(ContentResolver cr, Uri collection, String prefix) {
         String[] proj = { MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME };
         String sel = MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?";
-        String[] args = { Environment.DIRECTORY_DOCUMENTS + "/" + DIR + "/", PREFIX + "%" };
+        String[] args = { Environment.DIRECTORY_DOCUMENTS + "/" + DIR + "/", prefix + "%" };
         List<long[]> rows = new ArrayList<>();
         List<String> names = new ArrayList<>();
         try (Cursor cur = cr.query(collection, proj, sel, args, MediaStore.MediaColumns.DISPLAY_NAME + " DESC")) {
@@ -154,8 +159,8 @@ final class BackupStore {
         Set<String> seenMonths = new HashSet<>();
         for (int i = names.size() - 1; i >= 0; i--) {
             String n = names.get(i);
-            if (n == null || n.length() < PREFIX.length() + 7) continue;
-            String month = n.substring(PREFIX.length(), PREFIX.length() + 7);
+            if (n == null || n.length() < prefix.length() + 7) continue;
+            String month = n.substring(prefix.length(), prefix.length() + 7);
             if (seenMonths.add(month)) keepMonthly.add(n);
         }
         for (int i = KEEP; i < rows.size(); i++) {

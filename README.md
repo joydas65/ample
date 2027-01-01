@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><b>Download the latest APK</b></a>
+  <a href="docs/android-fork.md"><b>Android fork release guide</b></a>
 </p>
 
 https://github.com/user-attachments/assets/84aece29-3b54-4bf6-943b-992db888f384
@@ -42,12 +42,12 @@ https://github.com/user-attachments/assets/84aece29-3b54-4bf6-943b-992db888f384
 
 Ample needs Android 10 or newer.
 
-1. Open the [latest release](../../releases/latest) on your phone and download `ample.apk`.
+1. Open the [fork releases](https://github.com/joydas65/ample/releases) and download `ample-joy.apk` from a signed release. The Actions candidate cannot be installed.
 2. Open the file, and allow installs from your browser if Android asks.
 
-Updates install over the old version and keep your data.
+Ample (Joy) installs separately from the [official app](https://github.com/Drakunal/ample/releases/latest). Keep the original installed and use a private backup to move your plan. Future fork updates use the same fork signing key.
 
-To hear about new versions, add `https://github.com/Drakunal/ample` to [Obtainium](https://github.com/ImranR98/Obtainium), a free app that installs and updates apps straight from GitHub.
+To hear about new versions, add `https://github.com/joydas65/ample` to [Obtainium](https://github.com/ImranR98/Obtainium), a free app that installs and updates apps straight from GitHub.
 
 ## Privacy and backups
 
@@ -78,9 +78,9 @@ npx cap sync android   # copy the web app into the Android project
 | `ios/` and `ios-support/` | The iPhone project, Files picker and private storage |
 | `design/` | Icon source files |
 
-Every push to `main` builds a signed APK with GitHub Actions and publishes it as a release. A fork needs its own signing key in the `NEST_KEYSTORE_B64` and `NEST_KEYSTORE_PASSWORD` repository secrets.
+Pushes to `release/android-fork` build an unsigned APK on `joydas65/ample`. Signing and verification happen locally. Follow the [fork release guide](docs/android-fork.md).
 
-Ample was first called Nest, so the package id is still `com.drakunal.nest`. Planned work is in [BACKLOG.md](BACKLOG.md).
+The fork release uses application ID `com.joydas65.ample` and the original Java namespace `com.drakunal.nest`. Planned work is in [BACKLOG.md](BACKLOG.md).
 
 ## Contributing
 

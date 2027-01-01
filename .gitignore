@@ -2,9 +2,20 @@ node_modules/
 .DS_Store
 *.log
 
-# Signing key stays local; CI gets it from repository secrets
+# Exclude legacy keystores and generated artifacts.
 android/keystore/
 dist/
 
 # Trailer files and other personal material stay on this Mac
 private/
+
+# Never stage local signing or distribution files on the fork.
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+*.apk
+*.idsig
+signing.properties

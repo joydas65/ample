@@ -17,31 +17,24 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    // One fixed key for every build, so updates install over the old app and keep its data.
-    // The key is private: without it, debug builds use Android's debug key and release builds stay unsigned.
-    def signingProps = new Properties()
-    def signingFile = rootProject.file('keystore/signing.properties')
-    def hasKey = signingFile.exists()
-    if (hasKey) signingFile.withInputStream { signingProps.load(it) }
-    signingConfigs {
-        if (hasKey) {
-            nest {
-                storeFile file(signingProps['storeFile'])
-                storePassword signingProps['storePassword']
-                keyAlias signingProps['keyAlias']
-                keyPassword signingProps['keyPassword']
-                storeType "pkcs12"
-            }
-        }
-    }
+    // This branch produces an unsigned release. Never load a keystore into Gradle.
     buildTypes {
-        debug {
-            if (hasKey) signingConfig signingConfigs.nest
-        }
         release {
-            if (hasKey) signingConfig signingConfigs.nest
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+// Keep the original Java namespace and debug build. Give the fork its own install and updates.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        def revision = rootProject.file("fork-version.txt").text.trim().toInteger()
+        if (revision < 1 || revision > 2100000000) throw new GradleException("Invalid fork version code")
+        variant.applicationId.set("com.joydas65.ample")
+        variant.outputs.each { output ->
+            output.versionCode.set(revision)
+            output.versionName.set("1.0.${revision}")
         }
     }
 }
